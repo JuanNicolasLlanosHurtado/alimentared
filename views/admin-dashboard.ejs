@@ -1,0 +1,62 @@
+<%- include('partials/head', {titulo: 'Catálogo'}) %>
+<%- include('partials/navbar') %>
+<main>
+  <div class="page-head"><div class="container"><h1 class="h2 mb-1">Alimentos disponibles</h1><p class="mb-0">Solicita lo que tu fundación necesita</p></div></div>
+  <div class="container">
+    <% rechazadas.forEach(d => { const r = (d.rechazos || []).filter(x => x.fundacion && x.fundacion.toString() === user.id && !x.visto).pop(); if (!r) return; %>
+    <div class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div><i class="bi bi-x-circle-fill"></i> <b>Tu solicitud fue rechazada.</b> <%= d.donante ? (d.donante.organizacion || d.donante.nombre) : 'El donante' %> rechazó tu solicitud de "<%= d.producto %>".<% if (r.motivo) { %> Motivo: <%= r.motivo %><% } %></div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-danger" href="/mensajes/<%= d._id %>/<%= user.id %>"><i class="bi bi-chat-dots"></i> Ver chat</a>
+        <form method="post" action="/donaciones/<%= d._id %>/rechazo-visto"><button class="btn btn-sm btn-danger">Entendido</button></form>
+      </div>
+    </div>
+    <% }) %>
+
+    <form class="row g-2 mb-4" method="get" action="/donaciones">
+      <div class="col-md-4"><input class="form-control" name="q" value="<%= q %>" placeholder="Buscar producto..."></div>
+      <div class="col-md-3"><select class="form-select" name="filtro"><option value="">Todos los vencimientos</option><option value="pronto" <%= filtro === 'pronto' ? 'selected' : '' %>>Vence en 3 días o menos</option></select></div>
+      <div class="col-md-3"><select class="form-select" name="entrega"><option value="">Cualquier entrega</option><option value="recoger" <%= entrega === 'recoger' ? 'selected' : '' %>>Puedo recoger</option><option value="enviar" <%= entrega === 'enviar' ? 'selected' : '' %>>Necesito envío a domicilio</option></select></div>
+      <div class="col-md-2"><button class="btn btn-plum w-100"><i class="bi bi-funnel"></i> Filtrar</button></div>
+    </form>
+    <% if (!disponibles.length) { %><div class="alert alert-light">No hay lotes disponibles con esos filtros.</div><% } %>
+    <div class="row g-3">
+      <% disponibles.forEach(d => { %>
+      <div class="col-md-6 col-lg-4"><div class="item">
+        <div class="d-flex gap-3"><span class="ico"><i class="bi bi-basket2"></i></span>
+          <div><h3 class="h5 mb-1"><%= d.producto %></h3>
+          <div class="small text-secondary"><%= d.categoria %> · <%= d.cantidad %> <%= d.unidad %></div>
+          <div class="small"><i class="bi bi-calendar-event"></i> Retiro hasta <%= fecha(d.fechaVencimiento) %></div>
+          <div class="small"><i class="bi <%= entregaIco[d.entrega || 'recoger'] %>"></i> <%= entregaTxt[d.entrega || 'recoger'] %></div>
+          <div class="small"><i class="bi bi-shop"></i> <%= d.donante ? (d.donante.organizacion || d.donante.nombre) : 'Donante' %></div></div></div>
+        <% if (d.observaciones) { %><p class="small mt-2 mb-0"><%= d.observaciones %></p><% } %>
+        <div class="d-flex gap-2 mt-3">
+          <a class="btn btn-sm btn-outline-plum" href="/donaciones/<%= d._id %>"><i class="bi bi-eye"></i> Ver</a>
+          <a class="btn btn-sm btn-outline-plum" href="/mensajes/<%= d._id %>/<%= user.id %>"><i class="bi bi-chat-dots"></i> Preguntar</a>
+        </div>
+        <form method="post" action="/donaciones/<%= d._id %>/reservar" class="mt-2"><button class="btn btn-plum w-100"><i class="bi bi-bookmark-check"></i> Solicitar / Reservar</button></form>
+      </div></div>
+      <% }) %>
+    </div>
+
+    <h2 class="h4 mt-5 mb-3">Mis solicitudes y reservas</h2>
+    <% if (!misReservas.length) { %><div class="alert alert-light">No tienes solicitudes ni reservas activas.</div><% } %>
+    <div class="row g-3">
+      <% misReservas.forEach(d => { %>
+      <div class="col-md-6 col-lg-4"><div class="item">
+        <h3 class="h5"><%= d.producto %> <span class="estado <%= d.estado %>"><%= d.estado === 'solicitado' ? 'Esperando respuesta' : 'Aceptada' %></span></h3>
+        <div class="small"><%= d.cantidad %> <%= d.unidad %> · de <%= d.donante ? (d.donante.organizacion || d.donante.nombre) : 'Donante' %></div>
+        <div class="small"><i class="bi <%= entregaIco[d.entrega || 'recoger'] %>"></i> <%= entregaTxt[d.entrega || 'recoger'] %></div>
+        <div class="small mb-2">Retiro hasta <%= fecha(d.fechaVencimiento) %></div>
+        <% if (d.estado === 'reservado') { %><div class="small fw-bold mb-3" style="color:#135C3A"><i class="bi bi-check-circle-fill"></i> El donante aceptó tu solicitud. Cuando recibas el lote, márcalo como entregado.</div><% } else { %><div class="small mb-3 text-secondary">El donante debe aceptar o rechazar tu solicitud.</div><% } %>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-sm btn-outline-plum" href="/mensajes/<%= d._id %>/<%= user.id %>"><i class="bi bi-chat-dots"></i> Mensajes</a>
+          <% if (d.estado === 'reservado') { %><form method="post" action="/donaciones/<%= d._id %>/entregar"><button class="btn btn-sm btn-plum"><i class="bi bi-check2-circle"></i> Marcar entregado</button></form><% } %>
+          <form method="post" action="/donaciones/<%= d._id %>/cancelar"><button class="btn btn-sm btn-outline-plum">Cancelar</button></form>
+        </div>
+      </div></div>
+      <% }) %>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer') %>

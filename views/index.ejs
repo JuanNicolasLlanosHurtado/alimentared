@@ -1,0 +1,23 @@
+<%- include('partials/head', {titulo: 'Inicio'}) %>
+<%- include('partials/navbar') %>
+<main>
+  <section class="hero">
+    <div class="container">
+      <img src="/img/logo.svg" width="96" height="96" alt="Logo AlimentaRed" class="mb-3">
+      <h1 class="display-4">Alimenta<span>Red</span></h1>
+      <p class="lead col-lg-7">Conectamos a comercios con excedentes de alimentos y a fundaciones y comedores comunitarios de Pereira y el Eje Cafetero. Que ningún alimento bueno termine en la basura mientras alguien tiene hambre.</p>
+      <div class="mb-4"><span class="ods bg-white text-dark">ODS 2: Hambre Cero</span><span class="ods" style="background:var(--sun);color:var(--ink)">ODS 11: Ciudades y Comunidades Sostenibles</span></div>
+      <a class="btn btn-coral btn-lg" href="/registro"><i class="bi bi-box2-heart"></i> Quiero donar o recibir</a>
+      <a class="btn btn-outline-light btn-lg ms-2" href="/login">Iniciar sesión</a>
+    </div>
+  </section>
+  <section class="container mt-5">
+    <h2 class="text-center mb-4">¿Cómo funciona?</h2>
+    <div class="row g-4">
+      <div class="col-md-4"><div class="feature"><span class="ico"><i class="bi bi-box-seam"></i></span><h3 class="h5 mt-3">1. Publica</h3><p class="mb-0">Los comercios registran lotes con cantidad, fecha de vencimiento y observaciones.</p></div></div>
+      <div class="col-md-4"><div class="feature"><span class="ico"><i class="bi bi-search-heart"></i></span><h3 class="h5 mt-3">2. Reserva</h3><p class="mb-0">Las fundaciones consultan el catálogo, filtran por vencimiento y reservan al instante.</p></div></div>
+      <div class="col-md-4"><div class="feature"><span class="ico"><i class="bi bi-check2-circle"></i></span><h3 class="h5 mt-3">3. Recoge</h3><p class="mb-0">Se coordina la recogida y el lote queda marcado como entregado.</p></div></div>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

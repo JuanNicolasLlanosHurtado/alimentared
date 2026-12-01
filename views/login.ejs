@@ -1,0 +1,17 @@
+<%- include('partials/head', {titulo: 'Iniciar sesión'}) %>
+<%- include('partials/navbar') %>
+<main class="container">
+  <div class="auth-card">
+    <div class="text-center mb-3"><img src="/img/logo.svg" width="64" alt="Logo"><h1 class="h3 mt-2">Bienvenido a Alimenta<span style="color:var(--coral)">Red</span></h1></div>
+    <% errores.forEach(e => { %><div class="alert alert-danger py-2"><%= e %></div><% }) %>
+    <form method="post" action="/login" novalidate>
+      <label class="form-label fw-bold" for="email">Correo</label>
+      <div class="input-group mb-3"><span class="input-group-text"><i class="bi bi-envelope"></i></span><input class="form-control" id="email" name="email" type="email" value="<%= datos.email || '' %>" required></div>
+      <label class="form-label fw-bold" for="password">Contraseña</label>
+      <div class="input-group mb-4"><span class="input-group-text"><i class="bi bi-lock"></i></span><input class="form-control" id="password" name="password" type="password" required></div>
+      <button class="btn btn-coral w-100">Iniciar sesión</button>
+    </form>
+    <p class="text-center mt-3 mb-0">¿No tienes cuenta? <a href="/registro">Regístrate</a></p>
+  </div>
+</main>
+<%- include('partials/footer') %>

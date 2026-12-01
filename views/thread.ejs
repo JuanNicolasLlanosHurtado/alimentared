@@ -1,0 +1,45 @@
+<%- include('partials/head', {titulo: 'Conversación'}) %>
+<%- include('partials/navbar') %>
+<% const otro = esDonante ? (f.organizacion || f.nombre) : (d.donante.organizacion || d.donante.nombre); %>
+<main>
+  <div class="page-head"><div class="container">
+    <a class="text-white small" href="/mensajes"><i class="bi bi-arrow-left"></i> Todos los mensajes</a>
+    <h1 class="h2 mt-2 mb-1">Chat con <%= otro %></h1>
+    <p class="mb-0"><a class="text-white" href="/donaciones/<%= d._id %>"><%= d.producto %> · <%= d.cantidad %> <%= d.unidad %></a> <span class="estado <%= d.estado %> ms-1"><%= estadoTxt[d.estado] %></span></p>
+  </div></div>
+  <div class="container" style="max-width:760px">
+    <% if (esDonante && d.estado === 'solicitado' && solicitudActual) { %>
+    <div class="alert alert-warning">
+      <b><%= otro %></b> solicitó este lote. ¿Qué decides?
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        <form method="post" action="/donaciones/<%= d._id %>/aceptar"><input type="hidden" name="volver" value="/mensajes/<%= d._id %>/<%= f._id %>"><button class="btn btn-plum"><i class="bi bi-check-lg"></i> Aceptar</button></form>
+        <form method="post" action="/donaciones/<%= d._id %>/rechazar" class="d-flex gap-2 flex-fill"><input type="hidden" name="volver" value="/mensajes/<%= d._id %>/<%= f._id %>"><input class="form-control" name="motivo" maxlength="200" placeholder="Motivo del rechazo (opcional)"><button class="btn btn-outline-danger"><i class="bi bi-x-lg"></i> Rechazar</button></form>
+      </div>
+    </div>
+    <% } %>
+    <% if (!esDonante && solicitudActual && d.estado === 'solicitado') { %><div class="alert alert-info">Tu solicitud está esperando la respuesta del donante.</div><% } %>
+
+    <div class="chat" id="chat">
+      <% if (!mensajes.length) { %><div class="text-center text-secondary my-4">Todavía no hay mensajes. ¡Escribe el primero!</div><% } %>
+      <% mensajes.forEach(m => { const mia = m.remitente && m.remitente._id.toString() === user.id; %>
+        <% if (m.tipo === 'sistema') { %>
+          <div class="burbuja sis"><i class="bi bi-info-circle"></i> <%= m.texto %><small><%= fechaHora(m.createdAt) %></small></div>
+        <% } else { %>
+          <div class="burbuja <%= mia ? 'mia' : 'otra' %>"><%= m.texto %><small><%= mia ? 'Tú' : (m.remitente ? (m.remitente.organizacion || m.remitente.nombre) : '') %> · <%= fechaHora(m.createdAt) %></small></div>
+        <% } %>
+      <% }) %>
+    </div>
+    <span id="fin"></span>
+
+    <% if (puedeEscribir) { %>
+    <form method="post" action="/mensajes/<%= d._id %>/<%= f._id %>" class="d-flex gap-2 mt-3">
+      <textarea class="form-control" name="texto" rows="2" maxlength="500" placeholder="Escribe un mensaje..." required></textarea>
+      <button class="btn btn-coral px-4" aria-label="Enviar mensaje"><i class="bi bi-send-fill"></i></button>
+    </form>
+    <% } else { %>
+    <div class="alert alert-light mt-3 mb-0">Esta conversación ya no admite mensajes nuevos.</div>
+    <% } %>
+  </div>
+</main>
+<script>const c = document.getElementById('chat'); c.scrollTop = c.scrollHeight;</script>
+<%- include('partials/footer') %>

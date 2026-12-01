@@ -1,0 +1,51 @@
+<%- include('partials/head', {titulo: 'Mi panel'}) %>
+<%- include('partials/navbar') %>
+<main>
+  <div class="page-head"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><h1 class="h2 mb-1">Hola, <%= user.nombre %></h1><p class="mb-0">Tus lotes publicados y su estado</p></div>
+    <a class="btn btn-coral" href="/donaciones/nueva"><i class="bi bi-plus-lg"></i> Publicar donación</a>
+  </div></div>
+  <div class="container">
+    <% if (conteo.solicitado > 0) { %>
+      <div class="alert alert-warning"><i class="bi bi-bell-fill"></i> Tienes <b><%= conteo.solicitado %></b> solicitud(es) por responder. Acéptalas o recházalas en las tarjetas de abajo.</div>
+    <% } %>
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3"><div class="feature text-center"><span class="estado disponible">Disponibles</span><div class="h2 mt-2 mb-0"><%= conteo.disponible %></div></div></div>
+      <div class="col-6 col-md-3"><div class="feature text-center"><span class="estado solicitado">Por responder</span><div class="h2 mt-2 mb-0"><%= conteo.solicitado %></div></div></div>
+      <div class="col-6 col-md-3"><div class="feature text-center"><span class="estado reservado">Reservados</span><div class="h2 mt-2 mb-0"><%= conteo.reservado %></div></div></div>
+      <div class="col-6 col-md-3"><div class="feature text-center"><span class="estado entregado">Entregados</span><div class="h2 mt-2 mb-0"><%= conteo.entregado %></div></div></div>
+    </div>
+    <h2 class="h4 mb-3">Mis donaciones</h2>
+    <% if (!donaciones.length) { %><div class="alert alert-light">Aún no has publicado lotes. ¡Publica el primero!</div><% } %>
+    <div class="row g-3">
+      <% donaciones.forEach(d => { %>
+      <div class="col-md-6 col-lg-4"><div class="item">
+        <div class="d-flex gap-3"><span class="ico"><i class="bi bi-basket2"></i></span>
+          <div><h3 class="h5 mb-1"><%= d.producto %></h3>
+          <div class="small text-secondary"><%= d.categoria %> · <%= d.cantidad %> <%= d.unidad %></div>
+          <div class="small"><i class="bi bi-calendar-event"></i> Retiro hasta <%= fecha(d.fechaVencimiento) %></div>
+          <div class="small"><i class="bi <%= entregaIco[d.entrega || 'recoger'] %>"></i> <%= entregaTxt[d.entrega || 'recoger'] %></div></div></div>
+        <% if (d.observaciones) { %><p class="small mt-2 mb-0"><%= d.observaciones %></p><% } %>
+        <div class="mt-2"><span class="estado <%= d.estado %>"><%= estadoTxt[d.estado] %></span>
+          <% if (d.reservadoPor) { %><span class="small ms-1">de <%= d.reservadoPor.organizacion || d.reservadoPor.nombre %></span><% } %></div>
+
+        <% if (d.estado === 'solicitado' && d.reservadoPor) { %>
+        <div class="d-flex gap-2 mt-3">
+          <form method="post" action="/donaciones/<%= d._id %>/aceptar" class="flex-fill"><button class="btn btn-sm btn-plum w-100"><i class="bi bi-check-lg"></i> Aceptar</button></form>
+          <form method="post" action="/donaciones/<%= d._id %>/rechazar" class="flex-fill" onsubmit="return confirm('¿Rechazar esta solicitud?')"><button class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-x-lg"></i> Rechazar</button></form>
+        </div>
+        <% } %>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a class="btn btn-sm btn-outline-plum" href="/donaciones/<%= d._id %>"><i class="bi bi-eye"></i> Ver</a>
+          <% if (d.reservadoPor) { %><a class="btn btn-sm btn-outline-plum" href="/mensajes/<%= d._id %>/<%= d.reservadoPor._id %>"><i class="bi bi-chat-dots"></i> Mensajes</a><% } %>
+          <% if (d.estado === 'disponible') { %><a class="btn btn-sm btn-outline-plum" href="/donaciones/<%= d._id %>/editar"><i class="bi bi-pencil"></i> Editar</a><% } %>
+          <% if (d.estado === 'disponible' || d.estado === 'entregado') { %>
+          <form method="post" action="/donaciones/<%= d._id %>?_method=DELETE" onsubmit="return confirm('¿Eliminar esta donación?')"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</button></form><% } %>
+        </div>
+      </div></div>
+      <% }) %>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer') %>

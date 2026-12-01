@@ -1,0 +1,26 @@
+<%- include('partials/head', {titulo: 'Historial'}) %>
+<%- include('partials/navbar') %>
+<main>
+  <div class="page-head"><div class="container"><h1 class="h2 mb-1">Historial</h1><p class="mb-0"><%= user.rol === 'donor_citizen' ? 'Tus lotes entregados y los que vencieron sin ser reservados' : 'Los lotes que has recibido' %></p></div></div>
+  <div class="container">
+    <div class="table-responsive item p-0">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Producto</th><th>Categoría</th><th>Cantidad</th><th>Fecha de retiro</th><th><%= user.rol === 'donor_citizen' ? 'Fundación' : 'Donante' %></th><th>Resultado</th></tr></thead>
+        <tbody>
+          <% if (!items.length) { %><tr><td colspan="6" class="text-center text-secondary py-4">Todavía no hay movimientos en tu historial.</td></tr><% } %>
+          <% items.forEach(d => { const otro = user.rol === 'donor_citizen' ? d.reservadoPor : d.donante; %>
+          <tr>
+            <td><a href="/donaciones/<%= d._id %>" class="fw-bold text-decoration-none"><%= d.producto %></a></td>
+            <td><%= d.categoria %></td>
+            <td><%= d.cantidad %> <%= d.unidad %></td>
+            <td><%= fecha(d.fechaVencimiento) %></td>
+            <td><%= otro ? (otro.organizacion || otro.nombre) : '—' %></td>
+            <td><% if (d.estado === 'entregado') { %><span class="estado entregado">Entregado</span><% } else { %><span class="estado disponible">Venció sin reservar</span><% } %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer') %>

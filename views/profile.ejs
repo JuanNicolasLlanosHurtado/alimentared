@@ -1,0 +1,35 @@
+<%- include('partials/head', {titulo: 'Mi perfil'}) %>
+<%- include('partials/navbar') %>
+<main>
+  <div class="page-head"><div class="container"><h1 class="h2 mb-1">Mi perfil</h1><p class="mb-0"><%= p.rol === 'donor_citizen' ? 'Cuenta de donante' : 'Cuenta de fundación' %> · <%= p.email %></p></div></div>
+  <div class="container">
+    <% errores.forEach(e => { %><div class="alert alert-danger py-2"><%= e %></div><% }) %>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <form method="post" action="/perfil?_method=PUT" class="item">
+          <h2 class="h5 mb-3"><i class="bi bi-person-vcard"></i> Datos de la cuenta</h2>
+          <label class="form-label fw-bold" for="nombre">Nombre completo</label>
+          <input class="form-control mb-3" id="nombre" name="nombre" value="<%= p.nombre %>" required minlength="2">
+          <label class="form-label fw-bold" for="organizacion"><%= p.rol === 'donor_citizen' ? 'Negocio (opcional)' : 'Nombre de la fundación' %></label>
+          <input class="form-control mb-3" id="organizacion" name="organizacion" value="<%= p.organizacion || '' %>">
+          <label class="form-label fw-bold" for="email">Correo (no se puede cambiar)</label>
+          <input class="form-control mb-4" id="email" value="<%= p.email %>" disabled>
+          <button class="btn btn-coral w-100"><i class="bi bi-check-lg"></i> Guardar cambios</button>
+        </form>
+      </div>
+      <div class="col-lg-6">
+        <form method="post" action="/perfil/clave?_method=PUT" class="item">
+          <h2 class="h5 mb-3"><i class="bi bi-shield-lock"></i> Cambiar contraseña</h2>
+          <label class="form-label fw-bold" for="actual">Contraseña actual</label>
+          <input class="form-control mb-3" id="actual" name="actual" type="password" required>
+          <label class="form-label fw-bold" for="nueva">Nueva contraseña (mínimo 6 caracteres)</label>
+          <input class="form-control mb-3" id="nueva" name="nueva" type="password" minlength="6" required>
+          <label class="form-label fw-bold" for="confirmar">Confirmar nueva contraseña</label>
+          <input class="form-control mb-4" id="confirmar" name="confirmar" type="password" minlength="6" required>
+          <button class="btn btn-plum w-100"><i class="bi bi-key"></i> Actualizar contraseña</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,69 @@
+<%- include('partials/head', {titulo: 'Reportes'}) %>
+<%- include('partials/navbar') %>
+<main>
+  <div class="page-head"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><h1 class="h2 mb-1">Reportes</h1><p class="mb-0"><%= esDonante ? 'Resumen de tus donaciones' : 'Resumen de los lotes que has reservado y recibido' %></p></div>
+    <button class="btn btn-coral no-print" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir / Guardar PDF</button>
+  </div></div>
+  <div class="container">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="kpi"><small><i class="bi bi-box-seam"></i> Total de lotes</small><div class="num"><%= kpis.total %></div></div></div>
+      <div class="col-6 col-lg-3"><div class="kpi"><small><i class="bi bi-hourglass-split"></i> En trámite</small><div class="num"><%= kpis.solicitado + kpis.reservado %></div></div></div>
+      <div class="col-6 col-lg-3"><div class="kpi"><small><i class="bi bi-check2-circle"></i> Entregados</small><div class="num"><%= kpis.entregado %></div></div></div>
+      <div class="col-6 col-lg-3"><div class="kpi sun"><small><i class="bi bi-heart-fill"></i> Alimento <%= esDonante ? 'donado' : 'recibido' %></small><div class="num"><%= kpis.kg %> kg</div><small>+ <%= kpis.unidades %> unidades</small></div></div>
+    </div>
+
+    <% if (kpis.total === 0) { %>
+      <div class="alert alert-light">Aún no hay datos para graficar. Cuando tengas lotes, tus reportes aparecerán aquí.</div>
+    <% } else { %>
+    <div class="row g-3 mb-4">
+      <div class="col-lg-4"><div class="item"><h2 class="h6">Lotes por estado</h2><div class="chart-box"><canvas id="gEstado"></canvas></div></div></div>
+      <div class="col-lg-4"><div class="item"><h2 class="h6">Lotes por categoría</h2><div class="chart-box"><canvas id="gCategoria"></canvas></div></div></div>
+      <div class="col-lg-4"><div class="item"><h2 class="h6">Actividad de los últimos 6 meses</h2><div class="chart-box"><canvas id="gMes"></canvas></div></div></div>
+    </div>
+    <% } %>
+
+    <h2 class="h4 mb-3">Impacto de toda la plataforma</h2>
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="kpi"><small>Lotes entregados</small><div class="num"><%= global.lotes %></div></div></div>
+      <div class="col-6 col-lg-3"><div class="kpi"><small>Alimento rescatado</small><div class="num"><%= global.kg %> kg</div><small>+ <%= global.unidades %> unidades</small></div></div>
+      <div class="col-6 col-lg-3"><div class="kpi"><small>Donantes registrados</small><div class="num"><%= global.donantes %></div></div></div>
+      <div class="col-6 col-lg-3"><div class="kpi"><small>Fundaciones registradas</small><div class="num"><%= global.fundaciones %></div></div></div>
+    </div>
+
+    <h2 class="h4 mb-3">Movimientos recientes</h2>
+    <div class="table-responsive item p-0">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Producto</th><th>Cantidad</th><th>Retiro hasta</th><th><%= esDonante ? 'Fundación' : 'Donante' %></th><th>Estado</th></tr></thead>
+        <tbody>
+          <% if (!recientes.length) { %><tr><td colspan="5" class="text-center text-secondary py-3">Sin movimientos todavía.</td></tr><% } %>
+          <% recientes.forEach(d => { const otro = esDonante ? d.reservadoPor : d.donante; %>
+          <tr>
+            <td><a href="/donaciones/<%= d._id %>" class="fw-bold text-decoration-none"><%= d.producto %></a></td>
+            <td><%= d.cantidad %> <%= d.unidad %></td>
+            <td><%= fecha(d.fechaVencimiento) %></td>
+            <td><%= otro ? (otro.organizacion || otro.nombre) : '—' %></td>
+            <td><span class="estado <%= d.estado %>"><%= d.estado %></span></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const datos = <%- JSON.stringify(datos).replace(/</g, '\\u003c') %>;
+  if (document.getElementById('gEstado')) {
+    new Chart(document.getElementById('gEstado'), { type: 'doughnut',
+      data: { labels: ['Disponibles', 'Solicitados', 'Reservados', 'Entregados'], datasets: [{ data: datos.estados, backgroundColor: ['#FFC93C', '#FF6B4A', '#5B2A86', '#2A9D6F'] }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+    new Chart(document.getElementById('gCategoria'), { type: 'bar',
+      data: { labels: datos.categorias.labels, datasets: [{ label: 'Lotes', data: datos.categorias.values, backgroundColor: '#FF6B4A', borderRadius: 8 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+    new Chart(document.getElementById('gMes'), { type: 'bar',
+      data: { labels: datos.meses.labels, datasets: [{ label: 'Lotes', data: datos.meses.values, backgroundColor: '#5B2A86', borderRadius: 8 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  }
+</script>
+<%- include('partials/footer') %>

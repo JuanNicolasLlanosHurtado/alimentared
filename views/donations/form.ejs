@@ -1,0 +1,86 @@
+<%- include('../partials/head', {titulo: editando ? 'Editar donación' : 'Publicar donación'}) %>
+<%- include('../partials/navbar') %>
+<main>
+  <div class="page-head"><div class="container"><h1 class="h2 mb-1"><%= editando ? 'Editar donación' : 'Publicar donación' %></h1><p class="mb-0">Elige primero la categoría; el producto, los máximos y las fechas se ajustan solos</p></div></div>
+  <div class="container" style="max-width:640px">
+    <% errores.forEach(e => { %><div class="alert alert-danger py-2"><%= e %></div><% }) %>
+    <form method="post" action="<%= editando ? '/donaciones/' + d._id + '?_method=PUT' : '/donaciones' %>" class="item">
+      <label class="form-label fw-bold" for="categoria">1. Categoría</label>
+      <select class="form-select mb-3" id="categoria" name="categoria" required>
+        <option value="">Selecciona una categoría</option>
+        <% categorias.forEach(c => { %><option <%= d.categoria === c ? 'selected' : '' %>><%= c %></option><% }) %>
+      </select>
+
+      <div id="wrapProducto" class="mb-3">
+        <label class="form-label fw-bold" for="producto">2. Producto</label>
+        <select class="form-select" id="producto" name="producto" data-actual="<%= d.producto || '' %>" required><option value="">Primero elige la categoría</option></select>
+      </div>
+      <div id="wrapOtro" class="mb-3 d-none">
+        <label class="form-label fw-bold" for="productoOtro">2. Nombre del producto</label>
+        <input class="form-control" id="productoOtro" name="productoOtro" maxlength="60" value="<%= d.categoria === 'Otros' ? (d.producto || '') : (d.productoOtro || '') %>" placeholder="Ej: Huevos" disabled>
+      </div>
+
+      <div class="row">
+        <div class="col-7"><label class="form-label fw-bold" for="cantidad">3. Cantidad</label><input class="form-control" id="cantidad" name="cantidad" type="number" step="0.1" min="0.1" value="<%= d.cantidad || '' %>" required></div>
+        <div class="col-5"><label class="form-label fw-bold" for="unidad">Unidad</label><select class="form-select" id="unidad" name="unidad"><option value="kg" <%= d.unidad === 'kg' ? 'selected' : '' %>>kg</option><option value="unidades" <%= d.unidad === 'unidades' ? 'selected' : '' %>>unidades</option></select></div>
+      </div>
+      <div class="form-text mb-3" id="ayudaCantidad">Elige una categoría para ver el máximo por lote.</div>
+
+      <label class="form-label fw-bold" for="fechaVencimiento">4. Fecha máxima de retiro</label>
+      <input class="form-control" id="fechaVencimiento" name="fechaVencimiento" type="date" value="<%= inputFecha(d.fechaVencimiento) %>" required>
+      <div class="form-text mb-3" id="ayudaFecha">Elige una categoría para ver el rango de fechas permitido.</div>
+
+      <p class="fw-bold mb-2">5. Entrega</p>
+      <div class="d-flex flex-wrap gap-2 mb-1">
+        <% [['recoger', 'bi-bag-check', 'Recoger en el sitio'], ['enviar', 'bi-truck', 'Envío a domicilio'], ['ambas', 'bi-arrow-left-right', 'Ambas opciones']].forEach(o => { %>
+        <label class="opcion" for="e_<%= o[0] %>" style="min-width:160px">
+          <input class="form-check-input" type="radio" name="entrega" id="e_<%= o[0] %>" value="<%= o[0] %>" <%= (d.entrega || 'recoger') === o[0] ? 'checked' : '' %>>
+          <span><i class="bi <%= o[1] %>"></i> <%= o[2] %></span>
+        </label>
+        <% }) %>
+      </div>
+      <div class="form-text mb-3">Indica si la fundación debe recoger el lote, si tú puedes enviarlo, o si aceptas ambas.</div>
+
+      <label class="form-label fw-bold" for="observaciones">Observaciones</label>
+      <textarea class="form-control mb-4" id="observaciones" name="observaciones" rows="3" maxlength="300" placeholder="Condiciones de entrega"><%= d.observaciones || '' %></textarea>
+      <div class="d-flex gap-2"><button class="btn btn-coral flex-grow-1"><i class="bi bi-check-lg"></i> <%= editando ? 'Guardar cambios' : 'Publicar' %></button><a class="btn btn-outline-plum" href="/donaciones">Cancelar</a></div>
+    </form>
+  </div>
+</main>
+<script>
+  const catalogo = <%- JSON.stringify(catalogo).replace(/</g, '\\u003c') %>;
+  const $ = (id) => document.getElementById(id);
+  const cat = $('categoria'), prod = $('producto'), otro = $('productoOtro'), uni = $('unidad'), cant = $('cantidad'), fecha = $('fechaVencimiento');
+  const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  function limites() {
+    const c = catalogo[cat.value];
+    if (!c) return;
+    const max = c.max[uni.value];
+    cant.max = max;
+    cant.step = uni.value === 'unidades' ? 1 : 0.1;
+    cant.min = uni.value === 'unidades' ? 1 : 0.1;
+    $('ayudaCantidad').textContent = 'Máximo por lote: ' + max + ' ' + uni.value + '. Si tienes más, publica varios lotes.';
+  }
+  function pintar(conservar) {
+    const c = catalogo[cat.value];
+    const esOtros = cat.value === 'Otros';
+    $('wrapProducto').classList.toggle('d-none', esOtros);
+    $('wrapOtro').classList.toggle('d-none', !esOtros);
+    prod.disabled = esOtros; otro.disabled = !esOtros;
+    prod.required = !esOtros; otro.required = esOtros;
+    if (!c) { prod.innerHTML = '<option value="">Primero elige la categoría</option>'; return; }
+    const actual = conservar ? prod.dataset.actual : '';
+    prod.innerHTML = '<option value="">Selecciona un producto</option>' +
+      c.productos.map((p) => '<option' + (p === actual ? ' selected' : '') + '>' + p + '</option>').join('');
+    const hoy = new Date(), lim = new Date();
+    lim.setDate(lim.getDate() + c.maxDias);
+    fecha.min = iso(hoy); fecha.max = iso(lim);
+    $('ayudaFecha').textContent = 'Para ' + cat.value + ' puedes indicar hasta ' + c.maxDias + (c.maxDias === 1 ? ' día' : ' días') + ' desde hoy.';
+    limites();
+  }
+  cat.addEventListener('change', () => pintar(false));
+  uni.addEventListener('change', limites);
+  pintar(true);
+</script>
+<%- include('../partials/footer') %>

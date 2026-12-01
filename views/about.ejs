@@ -1,0 +1,24 @@
+<%- include('partials/head', {titulo: 'Acerca del proyecto'}) %>
+<%- include('partials/navbar') %>
+<main>
+  <div class="page-head"><div class="container"><h1 class="h2 mb-1">Acerca de AlimentaRed</h1><p class="mb-0">Que ningún alimento bueno termine en la basura mientras alguien tiene hambre.</p></div></div>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6"><div class="item"><span class="ico"><i class="bi bi-exclamation-triangle"></i></span><h2 class="h5 mt-3">El problema</h2>
+        <p>En Pereira y el Eje Cafetero, restaurantes, supermercados y distribuidores terminan cada día con alimentos comestibles que no alcanzan a vender y que acaban como residuo orgánico. Al mismo tiempo, fundaciones y comedores comunitarios atienden a personas en situación de vulnerabilidad sin saber qué excedentes hay disponibles ni cuándo.</p></div></div>
+      <div class="col-lg-6"><div class="item"><span class="ico"><i class="bi bi-lightbulb"></i></span><h2 class="h5 mt-3">Nuestra solución</h2>
+        <p>AlimentaRed conecta de forma directa a los donantes con las fundaciones. Los comercios publican lotes con cantidad y fecha de vencimiento, y las fundaciones los reservan y coordinan la recogida desde la plataforma, con seguimiento del estado y reportes de impacto.</p></div></div>
+    </div>
+    <h2 class="h4 mt-5 mb-3">Objetivos de Desarrollo Sostenible</h2>
+    <span class="ods bg-white text-dark border">ODS 2: Hambre Cero</span><span class="ods" style="background:var(--sun);color:var(--ink)">ODS 11: Ciudades y Comunidades Sostenibles</span>
+    <h2 class="h4 mt-5 mb-3">Equipo</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="item d-flex gap-3 align-items-center"><span class="ico"><i class="bi bi-server"></i></span><div><b>Nicolás Llanos</b><br><span class="small text-secondary">Líder de Backend y Base de Datos</span></div></div></div>
+      <div class="col-md-6"><div class="item d-flex gap-3 align-items-center"><span class="ico"><i class="bi bi-palette"></i></span><div><b>Jaime Salazar</b><br><span class="small text-secondary">Líder de Diseño Frontend y Documentación</span></div></div></div>
+    </div>
+    <h2 class="h4 mt-5 mb-3">Tecnologías</h2>
+    <span class="ods" style="background:var(--lilac);color:var(--plum-d)">Node.js</span><span class="ods" style="background:var(--lilac);color:var(--plum-d)">Express</span><span class="ods" style="background:var(--lilac);color:var(--plum-d)">EJS</span><span class="ods" style="background:var(--lilac);color:var(--plum-d)">Bootstrap 5</span><span class="ods" style="background:var(--lilac);color:var(--plum-d)">MongoDB + Mongoose</span><span class="ods" style="background:var(--lilac);color:var(--plum-d)">bcryptjs</span>
+    <p class="mt-4 text-secondary small">Universidad Católica de Pereira · Ingeniería de Sistemas y Telecomunicaciones · Metodología de Programación IV</p>
+  </div>
+</main>
+<%- include('partials/footer') %>
